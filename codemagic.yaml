@@ -16,7 +16,7 @@ workflows:
         script: |
           set -euo pipefail
           bun add --exact @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
-          bun run cap init OnlyWe com.ugurbilgin.onlywe --web-dir dist
+          printf '%s\n' '{"appId":"com.ugurbilgin.onlywe","appName":"OnlyWe","webDir":"dist"}' > capacitor.config.json
           bun run cap add ios --packagemanager SPM
           ICON_SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
           sips -s format jpeg public/pwa-512x512.png --out /tmp/onlywe-opaque.jpg >/dev/null
