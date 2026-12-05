@@ -15,8 +15,8 @@ export default defineConfig(() => {
         includeAssets: ['icon.svg', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png', 'pwa-maskable-512x512.png'],
         manifest: {
           id: '/',
-          name: 'Veloura — İkinize ait bir dünya',
-          short_name: 'Veloura',
+          name: 'OnlyWe — İkinize ait bir dünya',
+          short_name: 'OnlyWe',
           description: '18 yaş üzeri çiftler için premium romantizm ve yakınlaşma oyunları platformu.',
           theme_color: '#08060D',
           background_color: '#08060D',
