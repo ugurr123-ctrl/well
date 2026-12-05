@@ -1,0 +1,39 @@
+workflows:
+  onlywe-ios:
+    name: OnlyWe iOS build
+    instance_type: mac_mini_m2
+    environment:
+      node: 22.22.0
+      xcode: latest
+    scripts:
+      - name: Install web dependencies and build
+        script: |
+          set -euo pipefail
+          npm install --global bun
+          bun install --frozen-lockfile
+          bun run build
+      - name: Generate OnlyWe iOS project and app icon
+        script: |
+          set -euo pipefail
+          npm install --no-save --package-lock=false @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
+          npx --no-install cap init OnlyWe com.ugurbilgin.onlywe --web-dir dist
+          npx --no-install cap add ios --packagemanager SPM
+          ICON_SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
+          sips -s format jpeg public/pwa-512x512.png --out /tmp/onlywe-opaque.jpg >/dev/null
+          sips -z 1024 1024 -s format png /tmp/onlywe-opaque.jpg --out "$ICON_SET/AppIcon-1024.png" >/dev/null
+          cat > "$ICON_SET/Contents.json" <<'JSON'
+          {
+            "images": [
+              { "filename": "AppIcon-1024.png", "idiom": "universal", "platform": "ios", "size": "1024x1024" }
+            ],
+            "info": { "author": "xcode", "version": 1 }
+          }
+          JSON
+      - name: Verify iOS release compilation
+        script: |
+          set -euo pipefail
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/build/OnlyWe.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
+    artifacts:
+      - build/OnlyWe.xcarchive
