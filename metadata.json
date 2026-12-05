@@ -1,0 +1,6 @@
+{
+  "name": "Veloura",
+  "description": "18 yaş üzeri çiftler için özel tasarlanmış premium yakınlaşma ve çift oyunları platformu. İkinize ait bir dünya.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

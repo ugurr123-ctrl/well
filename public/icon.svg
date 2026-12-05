@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="46%" r="62%">
+      <stop offset="0%" stop-color="#1E1036"/>
+      <stop offset="60%" stop-color="#10091B"/>
+      <stop offset="100%" stop-color="#08060D"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="54%" cy="52%" r="44%">
+      <stop offset="0%" stop-color="#A855F7" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#08060D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="moonBody" x1="80" y1="64" x2="384" y2="448" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F3FF"/>
+      <stop offset="22%" stop-color="#C4B5FD"/>
+      <stop offset="56%" stop-color="#6D28D9"/>
+      <stop offset="88%" stop-color="#1E1036"/>
+      <stop offset="100%" stop-color="#090610"/>
+    </linearGradient>
+    <linearGradient id="moonEdge" x1="96" y1="80" x2="352" y2="432" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#8B5CF6"/>
+    </linearGradient>
+    <linearGradient id="shackle" x1="216" y1="144" x2="368" y2="264" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#DDD6FE"/>
+      <stop offset="100%" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="lockGem" x1="208" y1="216" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F3E8FF"/>
+      <stop offset="28%" stop-color="#C084FC"/>
+      <stop offset="65%" stop-color="#9333EA"/>
+      <stop offset="100%" stop-color="#4C1D95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="272" cy="264" r="220" fill="url(#aura)"/>
+
+  <path
+    d="M324 60C204 50 96 134 82 254C67 374 154 460 273 460C343 460 405 424 440 370C396 395 341 403 288 388C198 362 150 267 177 178C196 116 255 72 324 60Z"
+    fill="url(#moonBody)"
+    stroke="url(#moonEdge)"
+    stroke-width="12"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M284 77C188 90 114 162 104 257C98 314 118 363 155 397C129 357 121 307 130 254C145 165 210 101 284 77Z"
+    fill="#FFFFFF"
+    fill-opacity="0.26"
+  />
+
+  <g transform="rotate(-22 312 288)">
+    <path
+      d="M256 246V204C256 171 281 146 312 146C343 146 368 171 368 204V246"
+      fill="none"
+      stroke="url(#shackle)"
+      stroke-width="26"
+      stroke-linecap="round"
+    />
+    <rect x="226" y="235" width="172" height="26" rx="13" fill="#1E1036" stroke="#E9D5FF" stroke-opacity="0.7" stroke-width="7"/>
+    <path
+      d="M236 258H388L408 285V363L378 396H246L216 363V285L236 258Z"
+      fill="url(#lockGem)"
+      stroke="#F3E8FF"
+      stroke-opacity="0.85"
+      stroke-width="10"
+      stroke-linejoin="round"
+    />
+    <path d="M244 267H380L394 288L312 344L230 288L244 267Z" fill="#FFFFFF" fill-opacity="0.28"/>
+    <circle cx="312" cy="314" r="22" fill="#08060D"/>
+    <path d="M299 328L294 370H330L325 328H299Z" fill="#08060D"/>
+  </g>
+
+  <path d="M376 112L385 135L408 144L385 153L376 176L367 153L344 144L367 135L376 112Z" fill="#F8F5FF"/>
+</svg>
