@@ -1,8 +1,15 @@
 workflows:
   onlywe-ios:
-    name: OnlyWe iOS build
+    name: OnlyWe App Store Connect
     instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: party-box
     environment:
+      ios_signing:
+        provisioning_profiles:
+          - onlywe-app-store
+        certificates:
+          - party-box-distribution
       node: 22.22.0
       xcode: latest
     scripts:
@@ -29,11 +36,17 @@ workflows:
             "info": { "author": "xcode", "version": 1 }
           }
           JSON
-      - name: Verify iOS release compilation
+      - name: Sign and export OnlyWe IPA
         script: |
           set -euo pipefail
-          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release \
-            -destination 'generic/platform=iOS' -archivePath "$CM_BUILD_DIR/build/OnlyWe.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO MARKETING_VERSION=1.0 CURRENT_PROJECT_VERSION="$BUILD_NUMBER" archive
+          xcode-project use-profiles
+          printf 'MARKETING_VERSION = 1.0\nCURRENT_PROJECT_VERSION = %s\n' "$BUILD_NUMBER" > "$CM_BUILD_DIR/onlywe-version.xcconfig"
+          export XCODE_XCCONFIG_FILE="$CM_BUILD_DIR/onlywe-version.xcconfig"
+          xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
     artifacts:
-      - build/OnlyWe.xcarchive
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false
+        submit_to_app_store: false
