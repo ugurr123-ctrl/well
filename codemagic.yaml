@@ -15,9 +15,9 @@ workflows:
       - name: Generate OnlyWe iOS project and app icon
         script: |
           set -euo pipefail
-          npm install --no-save --package-lock=false @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
-          npx --no-install cap init OnlyWe com.ugurbilgin.onlywe --web-dir dist
-          npx --no-install cap add ios --packagemanager SPM
+          bun add --exact @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
+          bun run cap init OnlyWe com.ugurbilgin.onlywe --web-dir dist
+          bun run cap add ios --packagemanager SPM
           ICON_SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
           sips -s format jpeg public/pwa-512x512.png --out /tmp/onlywe-opaque.jpg >/dev/null
           sips -z 1024 1024 -s format png /tmp/onlywe-opaque.jpg --out "$ICON_SET/AppIcon-1024.png" >/dev/null
