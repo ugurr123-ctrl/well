@@ -121,7 +121,7 @@ export const OnboardingFlow: React.FC<OnboardingFlowProps> = ({
               >
                 <VelouraImage
                   src={GENERATED_ASSETS.heroDesires}
-                  alt="Veloura obsidian crescent moon and amethyst lock"
+                  alt="OnlyWe obsidian crescent moon and amethyst lock"
                   className="w-full h-full object-cover object-center scale-110"
                 />
               </motion.div>
