@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import {
   BellOff,
-  Crown,
+  
   Fingerprint,
   Globe,
   Lock,
@@ -19,14 +19,12 @@ import { PWAInstallButton } from '../ui/PWAInstallButton';
 interface ProfileSettingsScreenProps {
   state: VelouraState;
   onUpdateSettings: (patch: Partial<AppSettings>) => void;
-  onOpenPremium: () => void;
   onWipeAllData: () => void;
 }
 
 export const ProfileSettingsScreen: React.FC<ProfileSettingsScreenProps> = ({
   state,
   onUpdateSettings,
-  onOpenPremium,
   onWipeAllData,
 }) => {
   const locale = state.settings.language;
@@ -116,29 +114,6 @@ export const ProfileSettingsScreen: React.FC<ProfileSettingsScreenProps> = ({
           })}
         </p>
       </section>
-
-      {/* Top Action Card: Premium */}
-      <button
-        type="button"
-        onClick={onOpenPremium}
-        className="w-full text-left p-6 rounded-3xl bg-gradient-to-br from-[#231438] to-[#120B20] border border-[#A855F7]/40 hover:border-[#C4B5FD] transition-all veloura-rim"
-      >
-        <Crown className="w-6 h-6 text-[#C4B5FD] mb-3" />
-        <h2 className="font-display text-2xl font-semibold text-[#F8F5FF]">
-          {state.premium.isActive ? t(locale, 'premiumActiveBadge') : t(locale, 'premiumTitle')}
-        </h2>
-        <p className="mt-1 text-xs text-[#A49AB8]">
-          {pick(locale, {
-            tr: 'Tüm 12 oyun, tüm içerik seviyeleri ve sınırsız eşleşme arşivi',
-            en: 'All 12 games, all intensity levels, and unlimited match archive',
-            de: 'Alle 12 Spiele, alle Stufen und unbegrenztes Match-Archiv',
-            fr: 'Les 12 jeux, tous les niveaux et archive illimitée de matchs',
-            es: 'Los 12 juegos, todos los niveles y archivo ilimitado de coincidencias',
-            it: 'Tutti i 12 giochi, tutti i livelli e archivio intese illimitato',
-            pt: 'Todos os 12 jogos, todos os níveis e arquivo ilimitado de combinações',
-          })}
-        </p>
-      </button>
 
       {/* In-app PWA Install Prompt */}
       <PWAInstallButton locale={locale} />
