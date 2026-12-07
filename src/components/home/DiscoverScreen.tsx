@@ -21,7 +21,6 @@ interface DiscoverScreenProps {
   state: VelouraState;
   onOpenGame: (gameId: GameId) => void;
   onNavigateGames: () => void;
-  onOpenPremium: () => void;
   onToggleDailyTask: (dateKey: string) => void;
 }
 
