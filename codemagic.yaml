@@ -25,6 +25,34 @@ workflows:
           bun add --exact @capacitor/core@8.0.0 @capacitor/cli@8.0.0 @capacitor/ios@8.0.0
           printf '%s\n' '{"appId":"com.ugurbilgin.onlywe","appName":"OnlyWe","webDir":"dist"}' > capacitor.config.json
           bun run cap add ios --packagemanager SPM
+          # Xcode-generated Capacitor templates still use the legacy window lifecycle.
+          cat >> ios/App/App/AppDelegate.swift <<'SWIFT'
+
+          final class OnlyWeSceneDelegate: UIResponder, UIWindowSceneDelegate {
+              var window: UIWindow?
+          }
+          SWIFT
+          python3 - <<'PYTHON'
+          import plistlib
+          from pathlib import Path
+
+          path = Path("ios/App/App/Info.plist")
+          with path.open("rb") as file:
+              info = plistlib.load(file)
+          storyboard = info.pop("UIMainStoryboardFile")
+          info["UIApplicationSceneManifest"] = {
+              "UIApplicationSupportsMultipleScenes": False,
+              "UISceneConfigurations": {
+                  "UIWindowSceneSessionRoleApplication": [{
+                      "UISceneConfigurationName": "Default Configuration",
+                      "UISceneDelegateClassName": "$(PRODUCT_MODULE_NAME).OnlyWeSceneDelegate",
+                      "UISceneStoryboardFile": storyboard,
+                  }],
+              },
+          }
+          with path.open("wb") as file:
+              plistlib.dump(info, file)
+          PYTHON
           ICON_SET=ios/App/App/Assets.xcassets/AppIcon.appiconset
           sips -s format jpeg public/pwa-512x512.png --out /tmp/onlywe-opaque.jpg >/dev/null
           sips -z 1024 1024 -s format png /tmp/onlywe-opaque.jpg --out "$ICON_SET/AppIcon-1024.png" >/dev/null
