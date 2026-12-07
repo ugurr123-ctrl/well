@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Compass, Crown, Gamepad2, Heart, User, WifiOff } from 'lucide-react';
+import { Compass, Gamepad2, Heart, User, WifiOff } from 'lucide-react';
 import { GamesCatalogScreen } from './components/games/GamesCatalogScreen';
 import { ConfessGame } from './components/games/play/ConfessGame';
 import { HowWellGame } from './components/games/play/HowWellGame';
@@ -15,12 +15,10 @@ import { TruthOrDareGame } from './components/games/play/TruthOrDareGame';
 import { WouldYouRatherGame } from './components/games/play/WouldYouRatherGame';
 import { DiscoverScreen } from './components/home/DiscoverScreen';
 import { OnboardingFlow } from './components/onboarding/OnboardingFlow';
-import { PremiumModal } from './components/premium/PremiumModal';
 import { ProfileSettingsScreen } from './components/profile/ProfileSettingsScreen';
 import { IconStarlight } from './components/ui/IconStarlight';
 import { VelouraLogo } from './components/ui/VelouraLogo';
 import { UsSanctuaryScreen } from './components/us/UsSanctuaryScreen';
-import { GAMES_CATALOG } from './data/gamesCatalog';
 import { useOnlineStatus } from './hooks/usePWA';
 import { pick, t } from './i18n/translations';
 import {
@@ -37,7 +35,6 @@ import type {
   CoupleProfile,
   DesireMatch,
   GameId,
-  PremiumState,
   SevenNightProgress,
   SpecialDate,
   TabId,
@@ -47,16 +44,17 @@ import { haptics, setHapticsEnabled } from './utils/haptics';
 import { soundEngine } from './utils/soundEngine';
 
 export default function App() {
-  const [state, setState] = useState<VelouraState>(() => loadVelouraState());
+  const [savedState, setState] = useState<VelouraState>(() => loadVelouraState());
+  // All content is available in this release. Persist only actual saved entitlements.
+  const state = { ...savedState, premium: { ...savedState.premium, isActive: true } };
   const [activeTab, setActiveTab] = useState<TabId>('discover');
   const [activeGame, setActiveGame] = useState<GameId | null>(null);
-  const [premiumOpen, setPremiumOpen] = useState(false);
   const isOnline = useOnlineStatus();
 
   // Persist state locally
   useEffect(() => {
-    saveVelouraState(state);
-  }, [state]);
+    saveVelouraState(savedState);
+  }, [savedState]);
 
   // Reset viewport scroll on tab or game transitions
   useEffect(() => {
@@ -327,11 +325,6 @@ export default function App() {
   ];
 
   const handleOpenGame = (gameId: GameId) => {
-    const meta = GAMES_CATALOG.find((g) => g.id === gameId);
-    if (meta?.isPremium && !state.premium.isActive) {
-      setPremiumOpen(true);
-      return;
-    }
     setActiveGame(gameId);
   };
 
@@ -395,24 +388,6 @@ export default function App() {
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Contextual Action (Premium) */}
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                soundEngine.playTap();
-                haptics.light();
-                setPremiumOpen(true);
-              }}
-              className="relative min-h-[38px] px-4 py-1.5 rounded-full bg-gradient-to-r from-[#1D1132]/90 via-[#291547]/90 to-[#1D1132]/90 hover:from-[#7C3AED] hover:to-[#A855F7] border border-[#C4B5FD]/30 hover:border-[#F3E8FF]/60 text-xs font-medium text-[#F8F5FF] inline-flex items-center gap-2 transition-all whitespace-nowrap shrink-0 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_0_20px_-8px_rgba(168,85,247,0.65)]"
-            >
-              <span className="relative inline-flex items-center justify-center">
-                <IconStarlight active variant="crown" seed={5} />
-                <Crown className="relative z-10 w-3.5 h-3.5 text-[#F3E8FF] drop-shadow-[0_0_6px_rgba(192,132,252,0.95)]" />
-              </span>
-              <span className="tracking-wide">{state.premium.isActive ? 'Premium' : t(locale, 'premium')}</span>
-            </button>
-          </div>
         </div>
       </header>
 
@@ -423,7 +398,6 @@ export default function App() {
             state={state}
             onOpenGame={handleOpenGame}
             onNavigateGames={() => setActiveTab('games')}
-            onOpenPremium={() => setPremiumOpen(true)}
             onToggleDailyTask={(dateKey) =>
               setState((prev) => ({
                 ...prev,
@@ -439,7 +413,6 @@ export default function App() {
             state={state}
             onOpenGame={handleOpenGame}
             onToggleFavoriteGame={toggleFavoriteGame}
-            onOpenPremium={() => setPremiumOpen(true)}
           />
         )}
 
@@ -499,7 +472,6 @@ export default function App() {
           <ProfileSettingsScreen
             state={state}
             onUpdateSettings={updateSettings}
-            onOpenPremium={() => setPremiumOpen(true)}
             onWipeAllData={() => {
               clearVelouraState();
               setState(getDefaultVelouraState());
@@ -566,16 +538,6 @@ export default function App() {
         </div>
       )}
 
-      {/* Modals */}
-      <PremiumModal
-        open={premiumOpen}
-        locale={locale}
-        premium={state.premium}
-        onClose={() => setPremiumOpen(false)}
-        onActivated={(next: PremiumState) =>
-          setState((prev) => ({ ...prev, premium: next }))
-        }
-      />
     </div>
   );
 }
