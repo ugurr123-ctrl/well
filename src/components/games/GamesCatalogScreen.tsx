@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowUpRight, Flame, Heart, LayoutGrid, Lock, Moon, Sparkles } from 'lucide-react';
+import { ArrowUpRight, Flame, Heart, LayoutGrid, Moon, Sparkles } from 'lucide-react';
 import { GAMES_CATALOG, type GameMeta } from '../../data/gamesCatalog';
 import { lt, pick, t } from '../../i18n/translations';
 import type { GameId, LocalizedText, VelouraState } from '../../types/veloura';
@@ -13,7 +13,6 @@ interface GamesCatalogScreenProps {
   state: VelouraState;
   onOpenGame: (id: GameId) => void;
   onToggleFavoriteGame: (id: GameId) => void;
-  onOpenPremium: () => void;
 }
 
 type MoodFilter = 'all' | 'romantic' | 'flirty' | 'passionate';
@@ -123,7 +122,6 @@ export const GamesCatalogScreen: React.FC<GamesCatalogScreenProps> = ({
   state,
   onOpenGame,
   onToggleFavoriteGame,
-  onOpenPremium,
 }) => {
   const locale = state.settings.language;
   const [activeMood, setActiveMood] = useState<MoodFilter>('all');
@@ -137,14 +135,10 @@ export const GamesCatalogScreen: React.FC<GamesCatalogScreenProps> = ({
       .filter((g): g is GameMeta => Boolean(g));
   }, [currentMood]);
 
-  const handleCardPress = (game: GameMeta, locked: boolean) => {
+  const handleCardPress = (game: GameMeta) => {
     soundEngine.playTap();
     haptics.light();
-    if (locked) {
-      onOpenPremium();
-    } else {
-      onOpenGame(game.id);
-    }
+    onOpenGame(game.id);
   };
 
   return (
@@ -211,18 +205,17 @@ export const GamesCatalogScreen: React.FC<GamesCatalogScreenProps> = ({
         >
           {visibleGames.map((game) => {
             const isFav = state.favoriteGameIds.includes(game.id);
-            const locked = game.isPremium && !state.premium.isActive;
 
             return (
               <div
                 key={game.id}
                 role="button"
                 tabIndex={0}
-                onClick={() => handleCardPress(game, locked)}
+                onClick={() => handleCardPress(game)}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' || e.key === ' ') {
                     e.preventDefault();
-                    handleCardPress(game, locked);
+                    handleCardPress(game);
                   }
                 }}
                 className="group relative rounded-[22px] bg-[#120B20] border border-[#C4B5FD]/12 hover:border-[#A855F7]/65 transition-all duration-300 overflow-hidden flex flex-col justify-between cursor-pointer veloura-rim focus-visible:outline-none focus-visible:border-[#A855F7]"
@@ -289,17 +282,10 @@ export const GamesCatalogScreen: React.FC<GamesCatalogScreenProps> = ({
                     <span className="font-mono-tabular text-[#A49AB8] truncate">
                       {lt(game.duration, locale)}
                     </span>
-                    {locked ? (
-                      <span className="inline-flex items-center gap-1 text-[#C4B5FD] font-medium shrink-0">
-                        <Lock className="w-3 h-3" />
-                        <span>Premium</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-0.5 text-[#C4B5FD] group-hover:text-[#F8F5FF] font-medium shrink-0 transition-colors">
-                        <span>{t(locale, 'play')}</span>
-                        <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                      </span>
-                    )}
+                    <span className="inline-flex items-center gap-0.5 text-[#C4B5FD] group-hover:text-[#F8F5FF] font-medium shrink-0 transition-colors">
+                      <span>{t(locale, 'play')}</span>
+                      <ArrowUpRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </span>
                   </div>
                 </div>
               </div>
