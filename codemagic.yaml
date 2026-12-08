@@ -91,7 +91,7 @@ workflows:
           npm install --global bun
           bun install --frozen-lockfile
           bun run build
-      - name: Capture four Turkish iPhone screens
+      - name: Capture Turkish iPhone and iPad screens
         script: |
           set -euo pipefail
           capture_dir="$(mktemp -d)"
@@ -112,42 +112,49 @@ workflows:
           (async () => {
             const browser = await chromium.launch();
             try {
-              const context = await browser.newContext({
-                ...devices['iPhone 16 Pro'],
-                viewport: { width: 402, height: 874 },
-                deviceScaleFactor: 3,
-                locale: 'tr-TR',
-                reducedMotion: 'reduce',
-                serviceWorkers: 'block',
-              });
-              await context.addInitScript(() => {
-                if (!localStorage.getItem('veloura_app_state_v1')) {
-                  localStorage.setItem('veloura_app_state_v1', JSON.stringify({
-                    onboardingComplete: true,
-                    ageConsentAccepted: true,
-                    settings: { language: 'tr', soundEnabled: false, reducedMotion: true },
-                  }));
+              const layouts = [
+                { prefix: '', device: 'iPhone 16 Pro', viewport: { width: 402, height: 874 }, scale: 3 },
+                { prefix: 'ipad-', device: 'iPad Pro 11', viewport: { width: 1032, height: 1376 }, scale: 2 },
+              ];
+              for (const layout of layouts) {
+                const context = await browser.newContext({
+                  ...devices[layout.device],
+                  viewport: layout.viewport,
+                  deviceScaleFactor: layout.scale,
+                  locale: 'tr-TR',
+                  reducedMotion: 'reduce',
+                  serviceWorkers: 'block',
+                });
+                await context.addInitScript(() => {
+                  if (!localStorage.getItem('veloura_app_state_v1')) {
+                    localStorage.setItem('veloura_app_state_v1', JSON.stringify({
+                      onboardingComplete: true,
+                      ageConsentAccepted: true,
+                      settings: { language: 'tr', soundEnabled: false, reducedMotion: true },
+                    }));
+                  }
+                });
+                const page = await context.newPage();
+                const visibleButton = (name) => page.getByRole('button', { name, exact: true }).filter({ visible: true });
+                async function capture(name) {
+                  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+                  await page.screenshot({ path: 'store-screenshots/' + layout.prefix + name + '.png', animations: 'disabled' });
                 }
-              });
-              const page = await context.newPage();
-              const visibleButton = (name) => page.getByRole('button', { name, exact: true }).filter({ visible: true });
-              async function capture(name) {
-                await page.evaluate(() => document.fonts.ready.then(() => undefined));
-                await page.screenshot({ path: 'store-screenshots/' + name + '.png', animations: 'disabled' });
+                await page.goto('http://127.0.0.1:4173/');
+                await visibleButton('Keşfet').waitFor();
+                await capture('01-kesfet');
+                await visibleButton('Oyunlar').click();
+                const game = page.getByRole('heading', { name: /beni ne kadar tanıyorsun/i }).first();
+                await game.waitFor();
+                await capture('02-oyunlar');
+                await visibleButton('Biz').click();
+                await capture('04-biz');
+                await visibleButton('Oyunlar').click();
+                await game.click();
+                await page.getByRole('heading', { name: /beni ne kadar tanıyorsun/i }).first().waitFor();
+                await capture('03-soru-karti');
+                await context.close();
               }
-              await page.goto('http://127.0.0.1:4173/');
-              await visibleButton('Keşfet').waitFor();
-              await capture('01-kesfet');
-              await visibleButton('Oyunlar').click();
-              const game = page.getByRole('heading', { name: /beni ne kadar tanıyorsun/i }).first();
-              await game.waitFor();
-              await capture('02-oyunlar');
-              await visibleButton('Biz').click();
-              await capture('04-biz');
-              await visibleButton('Oyunlar').click();
-              await game.click();
-              await page.getByRole('heading', { name: /beni ne kadar tanıyorsun/i }).first().waitFor();
-              await capture('03-soru-karti');
             } finally {
               await browser.close();
             }
